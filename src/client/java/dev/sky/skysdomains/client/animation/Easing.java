@@ -5,12 +5,13 @@ import java.util.Locale;
 /** Easing functions for tweens. Names match the {@code easing} field in sequence files. */
 public enum Easing {
 	LINEAR, EASE_IN_QUAD, EASE_OUT_QUAD, EASE_IN_OUT_QUAD, EASE_IN_CUBIC, EASE_OUT_CUBIC, EASE_IN_OUT_CUBIC,
-	EASE_IN_EXPO, EASE_OUT_EXPO, EASE_IN_OUT_EXPO, EASE_OUT_BACK, EASE_OUT_ELASTIC, EASE_OUT_BOUNCE, EASE_IN_BACK;
+	EASE_IN_EXPO, EASE_OUT_EXPO, EASE_IN_OUT_EXPO, EASE_OUT_BACK, EASE_OUT_ELASTIC, EASE_OUT_BOUNCE, EASE_IN_BACK, EASE_IN_OUT_SINE;
 
 	public float apply(float t) {
 		t = Math.max(0.0F, Math.min(1.0F, t));
 		return switch (this) {
 			case LINEAR -> t;
+			case EASE_IN_OUT_SINE -> (float) (-(Math.cos(Math.PI * t) - 1) / 2);
 			case EASE_IN_QUAD -> t * t;
 			case EASE_OUT_QUAD -> 1 - (1 - t) * (1 - t);
 			case EASE_IN_OUT_QUAD -> t < 0.5F ? 2 * t * t : 1 - (float) Math.pow(-2 * t + 2, 2) / 2;

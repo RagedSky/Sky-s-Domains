@@ -250,6 +250,50 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "camera",
+            "duration": 30,
+            "letterbox": 0.1,
+            "shots": [
+              {
+                "t": 0,
+                "pos": "eye",
+                "easing": "linear"
+              },
+              {
+                "t": 5,
+                "pos": [
+                  2.2,
+                  1.6,
+                  -3.2
+                ],
+                "look": "player",
+                "fov": -5,
+                "easing": "ease_out_expo"
+              },
+              {
+                "t": 23,
+                "pos": [
+                  -1.8,
+                  3.4,
+                  -4.4
+                ],
+                "look": "player",
+                "fov": -8,
+                "easing": "ease_in_out_sine"
+              },
+              {
+                "t": 30,
+                "pos": "eye",
+                "easing": "ease_in_out_cubic"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "tick": 1,
         "actions": [
           {

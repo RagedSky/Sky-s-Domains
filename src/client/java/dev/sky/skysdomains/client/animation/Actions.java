@@ -23,6 +23,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
@@ -51,6 +53,7 @@ import java.util.Random;
  * orbit_collapse target*, duration, easing
  * remove         id* ("*" = all)
  * particles      particle*, count, area (center|ground|sphere|shell|rise|event|ring|column|spiral|implode), speed, spread, color, color_to, size (dust)
+ * camera         cast cinematic for the owner: duration, letterbox, shots [{t, pos ([right, up, forward] from the eyes, or "eye"), look (player|center|forward), fov, easing}]
  * fx             the mod's own soft particles: count, area/speed/spread as above + FxSpec fields (sprite, life, size, color, color_to, alpha, additive, gravity, drag, turbulence, spin, stretch, glow, trail, trail_width, fade_in)
  * </pre>
  */
@@ -85,6 +88,7 @@ public final class Actions {
 			case "remove" -> remove(json);
 			case "particles" -> particles(json);
 			case "fx" -> fx(json);
+			case "camera" -> camera(json);
 			default -> {
 				SkysDomains.LOGGER.warn("Unknown sequence action type '{}'", type);
 				yield null;
@@ -128,6 +132,38 @@ public final class Actions {
 		String name = str(json, "name", "desaturate");
 		int duration = integer(json, "duration", 0);
 		return (ctx, instant) -> ctx.post().apply(ctx.domain().id, name, duration);
+	}
+
+	/** Cinematic camera path for the casting player (ignored for late joins and other players). */
+	private static SequenceAction camera(JsonObject json) {
+		int duration = integer(json, "duration", 30);
+		float letterbox = number(json, "letterbox", 0.1F);
+		boolean onlyOwner = bool(json, "only_owner", true);
+		List<dev.sky.skysdomains.client.fx.CinematicCamera.Shot> shots = new ArrayList<>();
+		if (json.has("shots")) {
+			for (JsonElement element : json.getAsJsonArray("shots")) {
+				JsonObject shot = element.getAsJsonObject();
+				JsonElement posElement = shot.get("pos");
+				Vec3 pos = posElement != null && posElement.isJsonArray() ? vec3(shot, "pos", Vec3.ZERO) : null;
+				String look = str(shot, "look", pos == null ? "forward" : "player");
+				shots.add(new dev.sky.skysdomains.client.fx.CinematicCamera.Shot(integer(shot, "t", 0), pos, look,
+						number(shot, "fov", 0.0F), Easing.parse(str(shot, "easing", "ease_in_out_sine"), Easing.EASE_IN_OUT_SINE)));
+			}
+		} else {
+			shots.add(new dev.sky.skysdomains.client.fx.CinematicCamera.Shot(0, null, "forward", 0.0F, Easing.LINEAR));
+			shots.add(new dev.sky.skysdomains.client.fx.CinematicCamera.Shot(5, new Vec3(1.6, 1.3, -3.4), "player", -6.0F, Easing.EASE_OUT_EXPO));
+			shots.add(new dev.sky.skysdomains.client.fx.CinematicCamera.Shot(duration - 7, new Vec3(-2.6, 2.4, -4.8), "player", -10.0F, Easing.EASE_IN_OUT_SINE));
+			shots.add(new dev.sky.skysdomains.client.fx.CinematicCamera.Shot(duration, null, "forward", 0.0F, Easing.EASE_IN_OUT_CUBIC));
+		}
+		shots.sort((a, b) -> Integer.compare(a.tick(), b.tick()));
+		List<dev.sky.skysdomains.client.fx.CinematicCamera.Shot> path = List.copyOf(shots);
+		return (ctx, instant) -> {
+			if (instant || ctx.client().player == null) return;
+			if (!ConfigManager.get().accessibility.cinematicCamera) return;
+			if (onlyOwner && ctx.domain().ownerEntityId != ctx.client().player.getId()) return;
+			dev.sky.skysdomains.client.fx.CinematicCamera.get().start(path, duration, ctx.domain().center);
+			if (letterbox > 0) ctx.overlays().letterbox(letterbox, duration);
+		};
 	}
 
 	private static SequenceAction shake(JsonObject json) {

@@ -28,6 +28,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -165,6 +167,10 @@ public final class DomainManager {
 		resolveClash(domain);
 		DOMAINS.computeIfAbsent(domain.level.dimension(), k -> new ArrayList<>()).add(domain);
 		syncToPlayersInRange(domain);
+		if (ConfigManager.get().domains.castLock && !domain.phases.isEmpty()) {
+			// Rooted while the cast cinematic plays: ambient, no particles, no icon.
+			domain.owner.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, domain.phases.get(0).ticks(), 9, true, false, false));
+		}
 		guarded(domain, "onOpen", () -> domain.effect.onOpen(domain, domain.level));
 		guarded(domain, "onPhaseStart", () -> domain.effect.onPhaseStart(domain, domain.level, domain.phase()));
 		SkysDomains.debug("Domain {} opened by {} at {} (tier {}, radius {})", domain.type.id(), domain.owner.getName().getString(), domain.center, domain.tier.level(), domain.radius);

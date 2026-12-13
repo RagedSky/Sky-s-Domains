@@ -7,7 +7,8 @@
 		"ClientLevelFreezeMixin",
 		"LevelRendererFogSkyMixin",
 		"GameRendererPostEffectMixin",
-		"LivingEntityRendererLookMixin"
+		"LivingEntityRendererLookMixin",
+		"CameraCinematicMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

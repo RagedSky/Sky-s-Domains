@@ -106,11 +106,12 @@ The file is rewritten on every start so new options appear automatically.
 | `domains.umbralSea` | `pullStrength[4]`, `centerDamagePerSecond[4]`, `centerRadius`, `darknessForOtherPlayers`. |
 | `domains.glassHeaven` | `resistanceAmplifier`, `regenerationAmplifier`, `weaknessAmplifier`, `shatterProjectiles`, `durationMultiplier`. |
 | `domains.emberGarden` | `fireDamagePerSecond[4]`, `radiusMultiplier`, `durationMultiplier`, `infectGround` (turn the floor into scorched/molten ground, default true), `lavaPools` (small lava pools near the centre, default true), `spreadTicks` (ticks until the infection reaches the rim, default 60), `groundDamage` (per step for enemies). |
+| `domains.castLock` | The caster cannot walk during the opening phase while the cinematic plays (default true). |
 | `domains.groundBlacklist` | Block ids Ember Garden and Frost Vault never replace (unbreakable blocks, containers and bedrock are skipped anyway). |
 | `domains.stasis` | `freezePlayers`, `deleteProjectiles`, `radiusMultiplier`, `durationMultiplier`. |
 | `domains.structuralCollapse` | `planetsPerTier[4]`, `sunAtTier4`, `explosionPower{mercury…neptune}`, `sunExplosionPower`, `blockDamage`, `impactIntervalTicks`, `planetFlightTicks`, phase lengths `activationTicks`, `expandTicks`, `solarSystemTicks`, `collapseTicks`, `endTicks`. |
 | `targeting` | `playersAreEnemies`, `respectTeams`, `onlyHostileMobs`, `spareOwnPets`. |
-| `accessibility.reducedFlashes` | Hard white/invert frames become soft fades. `shakeMultiplier` scales camera shake (0 = off). |
+| `accessibility.reducedFlashes` | Hard white/invert frames become soft fades. `shakeMultiplier` scales camera shake (0 = off). `cinematicCamera` (default true) plays the cast cinematic: the camera pulls back and orbits the caster while the domain opens. |
 | `visuals` | Client only. `bloom` (glow bleed while a domain is visible), `colorGrading` (per-domain film look while the camera is inside the sphere), `fxParticles` (the mod's own soft particle renderer), `fxDensity` (0.25 .. 2, multiplies fx particle counts). Turn bloom off on weak GPUs. |
 | `debugLogging` | Extra log lines for activations and phases. |
 

@@ -75,6 +75,8 @@ public class SkysDomainsConfig {
 		public EmberGarden emberGarden = new EmberGarden();
 		public Stasis stasis = new Stasis();
 		public StructuralCollapse structuralCollapse = new StructuralCollapse();
+		/** The caster cannot walk while the opening phase runs (the cast cinematic plays meanwhile). */
+		public boolean castLock = true;
 		/** Blocks Ember Garden / Frost Vault never replace (bedrock, containers and unbreakable blocks are skipped anyway). */
 		public java.util.List<String> groundBlacklist = new java.util.ArrayList<>(java.util.List.of(
 				"minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:reinforced_deepslate", "minecraft:spawner",
@@ -210,6 +212,8 @@ public class SkysDomainsConfig {
 		public boolean reducedFlashes = false;
 		/** Camera shake strength multiplier (0 disables). */
 		public float shakeMultiplier = 1.0F;
+		/** The cast cinematic (camera pulls back and orbits the caster while the domain opens). Client only. */
+		public boolean cinematicCamera = true;
 	}
 
 	/** Returns the explosion power configured for a planet, with a sane fallback. */

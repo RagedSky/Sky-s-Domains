@@ -177,6 +177,50 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "camera",
+            "duration": 30,
+            "letterbox": 0.1,
+            "shots": [
+              {
+                "t": 0,
+                "pos": "eye",
+                "easing": "linear"
+              },
+              {
+                "t": 6,
+                "pos": [
+                  0.0,
+                  3.2,
+                  -2.6
+                ],
+                "look": "player",
+                "fov": -8,
+                "easing": "ease_out_expo"
+              },
+              {
+                "t": 24,
+                "pos": [
+                  -3.0,
+                  1.4,
+                  -4.2
+                ],
+                "look": "player",
+                "fov": -12,
+                "easing": "ease_in_out_sine"
+              },
+              {
+                "t": 30,
+                "pos": "eye",
+                "easing": "ease_in_out_cubic"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "tick": 1,
         "actions": [
           {

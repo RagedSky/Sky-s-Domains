@@ -63,12 +63,18 @@ public final class CameraEffects {
 				shakeTotal = 0;
 			}
 		}
+		CinematicCamera cinematic = CinematicCamera.get();
+		cinematic.tick();
+		if (fovOriginal == null && cinematic.isActive()) fovOriginal = client.options.fov().get();
 		if (fovOriginal != null) {
+			float punch = 0.0F;
 			if (fovRemaining > 0) {
 				fovRemaining--;
 				float progress = fovTotal == 0 ? 1.0F : 1.0F - (float) fovRemaining / fovTotal;
-				float eased = 1.0F - fovEasing.apply(progress);
-				int fov = Math.round(fovOriginal + fovDelta * eased);
+				punch = fovDelta * (1.0F - fovEasing.apply(progress));
+			}
+			if (fovRemaining > 0 || cinematic.isActive()) {
+				int fov = Math.round(fovOriginal + punch + cinematic.fovOffset());
 				client.options.fov().set(Math.max(30, Math.min(110, fov)));
 			} else {
 				client.options.fov().set(fovOriginal);
@@ -90,6 +96,7 @@ public final class CameraEffects {
 	}
 
 	public void reset() {
+		CinematicCamera.get().stop();
 		shakeRemaining = 0;
 		shakeStrength = 0;
 		if (fovOriginal != null) {

@@ -37,6 +37,8 @@ public final class OverlayManager {
 	private final List<Frame> frames = new ArrayList<>();
 	private final List<Flash> flashes = new ArrayList<>();
 	private final Map<UUID, float[]> vignettes = new HashMap<>();
+	/** Cinematic bars: [strength (fraction of height per bar), remaining ticks, total ticks]. */
+	private float[] letterbox;
 
 	private OverlayManager() {
 	}
@@ -86,6 +88,11 @@ public final class OverlayManager {
 	}
 
 	/** {@code ticks} 0 = until {@link #clearDomain(UUID)}. */
+	/** Black bars top and bottom for {@code ticks}; they slide in and out over a few ticks. */
+	public void letterbox(float strength, int ticks) {
+		letterbox = new float[]{Math.max(0.0F, Math.min(0.3F, strength)), ticks, ticks};
+	}
+
 	public void vignette(UUID domain, float strength, int ticks) {
 		vignettes.put(domain, new float[]{strength, ticks});
 	}
@@ -98,6 +105,7 @@ public final class OverlayManager {
 		frames.clear();
 		flashes.clear();
 		vignettes.clear();
+		letterbox = null;
 	}
 
 	public void tick() {
@@ -111,6 +119,7 @@ public final class OverlayManager {
 			Flash flash = flashIterator.next();
 			if (++flash.age()[0] >= flash.hold() + flash.fade()) flashIterator.remove();
 		}
+		if (letterbox != null && --letterbox[1] <= 0) letterbox = null;
 		Iterator<float[]> vignetteIterator = vignettes.values().iterator();
 		while (vignetteIterator.hasNext()) {
 			float[] v = vignetteIterator.next();
@@ -133,6 +142,17 @@ public final class OverlayManager {
 
 		for (float[] v : vignettes.values()) {
 			drawVignette(graphics, width, height, v[0]);
+		}
+
+		if (letterbox != null) {
+			float remaining = letterbox[1] - deltaTracker.getGameTimeDeltaPartialTick(false);
+			float elapsed = letterbox[2] - remaining;
+			float slide = Math.min(1.0F, Math.min(elapsed / 4.0F, remaining / 5.0F));
+			int bar = Math.round(height * letterbox[0] * Math.max(0.0F, slide));
+			if (bar > 0) {
+				graphics.fill(0, 0, width, bar, 0xFF000000);
+				graphics.fill(0, height - bar, width, height, 0xFF000000);
+			}
 		}
 
 		for (Flash flash : flashes) {

@@ -50,6 +50,7 @@ effects requested by actions (`post_shader`, impact frames).
 | `flash` | `color`, `duration` (hold), `fade` | Full-screen colour, then fades out. |
 | `invert` | `duration` | Inverts the screen (post effect; soft flash with reduced flashes). |
 | `post_shader` | `name` (`invert`, `desaturate`, `chromatic`, `radial_blur`, `heat`), `duration` (0 = until the domain ends) | Data-driven post effect. |
+| `camera` | `duration`, `letterbox` (bar height as fraction of the screen, 0 = none), `only_owner` (default true), `shots` [`t`, `pos` (`[right, up, forward]` in blocks from the eyes in the caster's frame, or `"eye"`), `look` (`player`, `center`, `forward`), `fov` (degrees added), `easing`] | Cast cinematic for the casting player: the camera leaves the eyes, flies through the shots (clipped against walls) and swings back; third person meanwhile. Off with `accessibility.cinematicCamera: false`; the server roots the caster during the opening phase (`domains.castLock`). |
 | `shake` | `strength`, `duration` | Camera shake with fall-off. |
 | `fov_punch` | `delta` (degrees, may be negative), `duration`, `easing` | Temporary FOV change. |
 | `time_freeze` | – | Server side (config); accepted for documentation. |
