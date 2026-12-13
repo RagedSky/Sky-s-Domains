@@ -1,0 +1,99 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "skysdomains:post/grade",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "GradeConfig": [
+          {
+            "name": "Tint",
+            "type": "vec4",
+            "value": [
+              1.1,
+              0.95,
+              0.84,
+              1.0
+            ]
+          },
+          {
+            "name": "ShadowTint",
+            "type": "vec4",
+            "value": [
+              0.12,
+              0.0,
+              0.0,
+              0.3
+            ]
+          },
+          {
+            "name": "HighlightTint",
+            "type": "vec4",
+            "value": [
+              1.12,
+              0.92,
+              0.7,
+              0.6
+            ]
+          },
+          {
+            "name": "Params",
+            "type": "vec4",
+            "value": [
+              1.15,
+              1.15,
+              1.0,
+              0.45
+            ]
+          },
+          {
+            "name": "Params2",
+            "type": "vec4",
+            "value": [
+              1.02,
+              0.03,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap",
+          "bilinear": true
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

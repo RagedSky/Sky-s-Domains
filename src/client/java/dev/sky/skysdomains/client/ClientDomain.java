@@ -4,6 +4,8 @@ import dev.sky.skysdomains.DomainType;
 import dev.sky.skysdomains.client.animation.Sequence;
 import dev.sky.skysdomains.client.animation.SequenceLoader;
 import dev.sky.skysdomains.client.animation.Sequencer;
+import dev.sky.skysdomains.client.fx.FxSystem;
+import dev.sky.skysdomains.client.fx.PostEffectManager;
 import dev.sky.skysdomains.client.render.SceneRenderer;
 import dev.sky.skysdomains.domain.DomainPhase;
 import dev.sky.skysdomains.network.DomainOpenPayload;
@@ -26,6 +28,8 @@ public final class ClientDomain {
 	public final boolean sunAtEnd;
 	public final SceneRenderer scene;
 	public final Sequencer sequencer;
+	/** The domain's own soft particles (embers, motes, trails). */
+	public final FxSystem fx = new FxSystem();
 
 	public int phaseIndex;
 	public int phaseAge;
@@ -46,6 +50,7 @@ public final class ClientDomain {
 		Sequence sequence = SequenceLoader.get(type);
 		this.scene = new SceneRenderer(this, sequence.sphere());
 		this.sequencer = new Sequencer(this, sequence);
+		PostEffectManager.get().setBase(id, sequence.post().grade(), sequence.post().bloom());
 		this.phaseIndex = payload.phaseIndex();
 		this.phaseAge = payload.phaseAge();
 		// Late join: replay what already happened in this phase (and the opening phases) instantly.
@@ -70,9 +75,11 @@ public final class ClientDomain {
 	/** Returns false once the domain is fully gone. */
 	public boolean tick() {
 		scene.tick();
+		fx.tick();
 		if (closing) {
 			closeAge++;
-			return closeAge < 20;
+			// Keep the domain around while its particles are still fading.
+			return closeAge < 20 || (closeAge < 80 && fx.count() > 0);
 		}
 		sequencer.tick(phaseAge);
 		phaseAge++;

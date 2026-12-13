@@ -12,6 +12,7 @@ import dev.sky.skysdomains.network.DomainOpenPayload;
 import dev.sky.skysdomains.network.DomainPhasePayload;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Collection;
 import java.util.Iterator;
@@ -63,10 +64,17 @@ public final class ClientDomainState {
 			if (!DOMAINS.isEmpty()) clearAll();
 			return;
 		}
+		Vec3 eye = client.gameRenderer.mainCamera().position();
 		Iterator<ClientDomain> iterator = DOMAINS.values().iterator();
 		while (iterator.hasNext()) {
 			ClientDomain domain = iterator.next();
-			if (!domain.tick()) iterator.remove();
+			if (!domain.tick()) {
+				iterator.remove();
+				PostEffectManager.get().removeDomain(domain.id);
+				continue;
+			}
+			double r = domain.radius * domain.scene.sphereScaleNow();
+			PostEffectManager.get().setCameraInside(domain.id, !domain.closing && eye.distanceToSqr(domain.center) < r * r);
 		}
 		OverlayManager.get().tick();
 		CameraEffects.get().tick();

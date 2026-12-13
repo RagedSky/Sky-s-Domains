@@ -18,6 +18,7 @@ public class SkysDomainsConfig {
 	public Domains domains = new Domains();
 	public Targeting targeting = new Targeting();
 	public Accessibility accessibility = new Accessibility();
+	public Visuals visuals = new Visuals();
 	public boolean debugLogging = false;
 
 	public static class Energy {
@@ -191,6 +192,17 @@ public class SkysDomainsConfig {
 		public boolean onlyHostileMobs = false;
 		/** Pets owned by the domain owner are never targeted. */
 		public boolean spareOwnPets = true;
+	}
+
+	public static class Visuals {
+		/** Bloom (glow bleed) while a domain is visible. Client only. */
+		public boolean bloom = true;
+		/** Per-domain colour grading while the camera is inside a domain. Client only. */
+		public boolean colorGrading = true;
+		/** The mod's own soft particle renderer (embers, motes, trails). Client only. */
+		public boolean fxParticles = true;
+		/** Multiplier for the number of fx particles (0.25 .. 2). */
+		public float fxDensity = 1.0F;
 	}
 
 	public static class Accessibility {

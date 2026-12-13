@@ -128,8 +128,19 @@ public final class SceneRenderer {
 			}
 		}
 		Minecraft client = Minecraft.getInstance();
+		boolean fxEnabled = dev.sky.skysdomains.config.ConfigManager.get().visuals.fxParticles;
 		for (SceneObject object : objects.values()) {
 			object.tick(objects::get);
+			if (fxEnabled && object.fxTrail != null && object.visible && (object.fxTrailAlways || object.isTweening())) {
+				Vec3 world = domain.center.add(object.pos);
+				Vec3 motion = object.pos.subtract(object.prevPos);
+				for (int i = 0; i < object.fxRate; i++) {
+					double jitter = object.scale * 0.6;
+					domain.fx.emit(object.fxTrail,
+							world.x + (Math.random() - 0.5) * jitter, world.y + (Math.random() - 0.5) * jitter, world.z + (Math.random() - 0.5) * jitter,
+							motion.x * 0.15 + (Math.random() - 0.5) * 0.02, motion.y * 0.15 + (Math.random() - 0.5) * 0.02, motion.z * 0.15 + (Math.random() - 0.5) * 0.02);
+				}
+			}
 			if (object.trailParticle != null && object.isTweening() && client.level != null) {
 				ParticleType<?> type = BuiltInRegistries.PARTICLE_TYPE.getValue(object.trailParticle);
 				if (type instanceof SimpleParticleType simple) {
@@ -161,6 +172,7 @@ public final class SceneRenderer {
 		if (radius > 0.05) {
 			renderSphere(context, poseStack, camera, radius, insideSphere, partialTick);
 		}
+		domain.fx.render(poseStack, context.submitNodeCollector(), camera, partialTick);
 	}
 
 	private void renderSphere(LevelRenderContext context, PoseStack poseStack, Vec3 camera, double radius, boolean inside, float partialTick) {

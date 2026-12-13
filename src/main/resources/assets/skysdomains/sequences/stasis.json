@@ -152,6 +152,51 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 160,
+            "area": "sphere",
+            "speed": 0.0,
+            "sprite": "mote",
+            "life": [
+              120,
+              200
+            ],
+            "size": [
+              0.08,
+              0.08
+            ],
+            "color": "#FFD070",
+            "alpha": [
+              0.9,
+              0.9
+            ],
+            "glow": 3.0,
+            "drag": 0.9
+          },
+          {
+            "type": "fx",
+            "count": 60,
+            "area": "ring",
+            "spread": 3.0,
+            "speed": 0.4,
+            "sprite": "glint",
+            "life": [
+              15,
+              30
+            ],
+            "size": [
+              0.5,
+              0.1
+            ],
+            "color": "#FFE8A0",
+            "glow": 2.0
+          }
+        ]
+      },
+      {
         "tick": 1,
         "every": 3,
         "actions": [
@@ -264,6 +309,60 @@
             "size": 1.0
           }
         ]
+      },
+      {
+        "tick": 0,
+        "every": 6,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 3,
+            "area": "sphere",
+            "speed": 0.0,
+            "sprite": "mote",
+            "life": [
+              100,
+              160
+            ],
+            "size": [
+              0.07,
+              0.07
+            ],
+            "color": "#FFD070",
+            "alpha": [
+              0.8,
+              0.8
+            ],
+            "glow": 3.0,
+            "drag": 0.9
+          }
+        ]
+      },
+      {
+        "tick": 3,
+        "every": 10,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 1,
+            "area": "sphere",
+            "sprite": "bolt",
+            "life": [
+              6,
+              10
+            ],
+            "size": [
+              1.2,
+              1.4
+            ],
+            "color": "#FFF4C0",
+            "alpha": [
+              0.9,
+              0.0
+            ],
+            "fade_in": 0
+          }
+        ]
       }
     ],
     "close": [
@@ -327,6 +426,29 @@
             "scale": 0.0,
             "duration": 14,
             "easing": "ease_in_cubic"
+          }
+        ]
+      },
+      {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 200,
+            "area": "implode",
+            "speed": 0.5,
+            "sprite": "streak",
+            "life": [
+              10,
+              18
+            ],
+            "size": [
+              0.3,
+              0.05
+            ],
+            "color": "#FFD070",
+            "stretch": 1.5,
+            "glow": 1.5
           }
         ]
       },
@@ -420,5 +542,9 @@
         "spread": 0.1
       }
     ]
+  },
+  "post": {
+    "grade": "grade_stasis",
+    "bloom": "bloom_soft"
   }
 }

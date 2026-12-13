@@ -129,6 +129,35 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 220,
+            "area": "ground",
+            "speed": 0.25,
+            "sprite": "ember",
+            "life": [
+              30,
+              70
+            ],
+            "size": [
+              0.25,
+              0.05
+            ],
+            "color": "#FFB347",
+            "color_to": "#FF3A00",
+            "gravity": -0.004,
+            "drag": 0.95,
+            "turbulence": 1.2,
+            "trail": 6,
+            "trail_width": 0.5,
+            "glow": 2.0,
+            "stretch": 0.3
+          }
+        ]
+      },
+      {
         "tick": 1,
         "every": 3,
         "actions": [
@@ -174,6 +203,30 @@
             "type": "post_shader",
             "name": "chromatic",
             "duration": 8
+          }
+        ]
+      },
+      {
+        "tick": 5,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 90,
+            "area": "ring",
+            "spread": 2.0,
+            "speed": 0.6,
+            "sprite": "spark",
+            "life": [
+              12,
+              20
+            ],
+            "size": [
+              0.35,
+              0.1
+            ],
+            "color": "#FFD080",
+            "stretch": 0.6,
+            "glow": 2.0
           }
         ]
       },
@@ -306,6 +359,92 @@
         ]
       },
       {
+        "tick": 0,
+        "every": 2,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 5,
+            "area": "ground",
+            "speed": 0.05,
+            "sprite": "ember",
+            "life": [
+              60,
+              110
+            ],
+            "size": [
+              0.16,
+              0.04
+            ],
+            "color": "#FFA030",
+            "color_to": "#FF2000",
+            "gravity": -0.0025,
+            "drag": 0.985,
+            "turbulence": 1.0,
+            "trail": 5,
+            "glow": 1.8
+          }
+        ]
+      },
+      {
+        "tick": 1,
+        "every": 4,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 2,
+            "area": "ground",
+            "speed": 0.02,
+            "sprite": "smoke",
+            "life": [
+              60,
+              100
+            ],
+            "size": [
+              0.6,
+              1.6
+            ],
+            "color": "#2A1510",
+            "alpha": [
+              0.35,
+              0.0
+            ],
+            "additive": false,
+            "gravity": -0.001,
+            "drag": 0.99,
+            "turbulence": 0.5,
+            "spin": 1
+          }
+        ]
+      },
+      {
+        "tick": 3,
+        "every": 6,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 4,
+            "area": "rise",
+            "speed": 0.03,
+            "sprite": "mote",
+            "life": [
+              40,
+              80
+            ],
+            "size": [
+              0.1,
+              0.02
+            ],
+            "color": "#FFE0A0",
+            "alpha": [
+              0.6,
+              0.0
+            ],
+            "glow": 2.0
+          }
+        ]
+      },
+      {
         "tick": 15,
         "every": 30,
         "actions": [
@@ -401,6 +540,29 @@
             "size": 2.0
           }
         ]
+      },
+      {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 120,
+            "area": "implode",
+            "speed": 0.3,
+            "sprite": "spark",
+            "life": [
+              12,
+              22
+            ],
+            "size": [
+              0.3,
+              0.05
+            ],
+            "color": "#FF7A2A",
+            "stretch": 0.8,
+            "glow": 1.5
+          }
+        ]
       }
     ]
   },
@@ -483,5 +645,9 @@
         "spread": 0.1
       }
     ]
+  },
+  "post": {
+    "grade": "grade_ember_garden",
+    "bloom": "bloom_strong"
   }
 }

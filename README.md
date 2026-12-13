@@ -111,6 +111,7 @@ The file is rewritten on every start so new options appear automatically.
 | `domains.structuralCollapse` | `planetsPerTier[4]`, `sunAtTier4`, `explosionPower{mercury…neptune}`, `sunExplosionPower`, `blockDamage`, `impactIntervalTicks`, `planetFlightTicks`, phase lengths `activationTicks`, `expandTicks`, `solarSystemTicks`, `collapseTicks`, `endTicks`. |
 | `targeting` | `playersAreEnemies`, `respectTeams`, `onlyHostileMobs`, `spareOwnPets`. |
 | `accessibility.reducedFlashes` | Hard white/invert frames become soft fades. `shakeMultiplier` scales camera shake (0 = off). |
+| `visuals` | Client only. `bloom` (glow bleed while a domain is visible), `colorGrading` (per-domain film look while the camera is inside the sphere), `fxParticles` (the mod's own soft particle renderer), `fxDensity` (0.25 .. 2, multiplies fx particle counts). Turn bloom off on weak GPUs. |
 | `debugLogging` | Extra log lines for activations and phases. |
 
 Arrays with four entries are per tier (Fractured, Sealed, Absolute, Transcendent).
@@ -165,3 +166,4 @@ src/client/java/dev/sky/skysdomains/client
 src/main/resources            assets (models, textures, lang, sequences, sounds, post effects) and data
                               (loot tables, tags, recipes, worldgen)
 ```
+

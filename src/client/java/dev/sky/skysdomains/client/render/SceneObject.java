@@ -1,6 +1,7 @@
 package dev.sky.skysdomains.client.render;
 
 import dev.sky.skysdomains.client.animation.Easing;
+import dev.sky.skysdomains.client.fx.FxSpec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +46,11 @@ public final class SceneObject {
 	/** Particle trail while a tween is running (e.g. planets flying at their target). */
 	@Nullable
 	public Identifier trailParticle;
+	/** Fx particles emitted from the object every tick (while tweening, or always with {@link #fxTrailAlways}). */
+	@Nullable
+	public FxSpec fxTrail;
+	public int fxRate = 2;
+	public boolean fxTrailAlways;
 
 	// orbit
 	@Nullable

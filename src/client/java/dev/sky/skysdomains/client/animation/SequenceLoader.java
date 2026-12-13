@@ -90,6 +90,12 @@ public final class SequenceLoader {
 			style.emissive = !sphere.has("emissive") || sphere.get("emissive").getAsBoolean();
 		}
 
+		Sequence.PostStyle post = Sequence.PostStyle.NONE;
+		if (json.has("post")) {
+			JsonObject p = json.getAsJsonObject("post");
+			post = new Sequence.PostStyle(Actions.str(p, "grade", null), Actions.str(p, "bloom", null));
+		}
+
 		Map<String, List<Keyframe>> phases = new HashMap<>();
 		if (json.has("phases")) {
 			for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("phases").entrySet()) {
@@ -110,7 +116,7 @@ public final class SequenceLoader {
 				events.put(entry.getKey(), parseActions(entry.getValue().getAsJsonArray(), domainId));
 			}
 		}
-		return new Sequence(style, phases, events);
+		return new Sequence(style, post, phases, events);
 	}
 
 	private static List<SequenceAction> parseActions(JsonArray array, String domainId) {

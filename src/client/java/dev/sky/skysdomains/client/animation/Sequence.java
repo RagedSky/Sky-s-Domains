@@ -9,11 +9,21 @@ import java.util.Map;
  * A parsed sequence file ({@code assets/skysdomains/sequences/<domain>.json}).
  *
  * @param sphere default look of the domain sphere
+ * @param post   colour grade / bloom while the domain is active
  * @param phases keyframes per phase name
  * @param events actions per server event name (impact, planet_launch, shatter, ...)
  */
-public record Sequence(SphereStyle sphere, Map<String, List<Keyframe>> phases, Map<String, List<SequenceAction>> events) {
-	public static final Sequence EMPTY = new Sequence(SphereStyle.DEFAULT, Map.of(), Map.of());
+public record Sequence(SphereStyle sphere, PostStyle post, Map<String, List<Keyframe>> phases, Map<String, List<SequenceAction>> events) {
+	public static final Sequence EMPTY = new Sequence(SphereStyle.DEFAULT, PostStyle.NONE, Map.of(), Map.of());
+
+	/**
+	 * Full-screen look of the domain: {@code grade} (a post effect applied while the camera is inside
+	 * the sphere) and {@code bloom} (applied while the domain is visible at all). Names are post
+	 * effect ids under {@code assets/skysdomains/post_effect/}; null = none.
+	 */
+	public record PostStyle(@Nullable String grade, @Nullable String bloom) {
+		public static final PostStyle NONE = new PostStyle(null, null);
+	}
 
 	public List<Keyframe> phase(String name) {
 		List<Keyframe> list = phases.get(name);

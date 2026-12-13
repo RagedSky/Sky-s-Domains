@@ -204,6 +204,50 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 140,
+            "area": "shell",
+            "speed": 0.06,
+            "sprite": "snowflake",
+            "life": [
+              40,
+              80
+            ],
+            "size": [
+              0.25,
+              0.15
+            ],
+            "color": "#DDF6FF",
+            "alpha": [
+              0.9,
+              0.0
+            ],
+            "spin": 4,
+            "gravity": 0.002,
+            "drag": 0.96
+          },
+          {
+            "type": "fx",
+            "count": 70,
+            "area": "sphere",
+            "sprite": "glint",
+            "life": [
+              20,
+              40
+            ],
+            "size": [
+              0.5,
+              0.1
+            ],
+            "color": "#BFF0FF",
+            "glow": 2.0
+          }
+        ]
+      },
+      {
         "tick": 1,
         "every": 3,
         "actions": [
@@ -391,6 +435,88 @@
             "at": "player"
           }
         ]
+      },
+      {
+        "tick": 0,
+        "every": 3,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 6,
+            "area": "fall",
+            "speed": 0.02,
+            "sprite": "mote",
+            "life": [
+              80,
+              140
+            ],
+            "size": [
+              0.12,
+              0.08
+            ],
+            "color": "#E8F8FF",
+            "alpha": [
+              0.8,
+              0.3
+            ],
+            "gravity": 0.0008,
+            "drag": 0.99,
+            "turbulence": 0.4,
+            "glow": 2.5
+          }
+        ]
+      },
+      {
+        "tick": 1,
+        "every": 2,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 3,
+            "area": "fall",
+            "speed": 0.02,
+            "sprite": "snowflake",
+            "life": [
+              100,
+              160
+            ],
+            "size": [
+              0.18,
+              0.14
+            ],
+            "color": "#FFFFFF",
+            "alpha": [
+              0.9,
+              0.5
+            ],
+            "spin": 3,
+            "gravity": 0.001,
+            "drag": 0.985,
+            "turbulence": 0.3
+          }
+        ]
+      },
+      {
+        "tick": 2,
+        "every": 5,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 2,
+            "area": "sphere",
+            "sprite": "glint",
+            "life": [
+              20,
+              35
+            ],
+            "size": [
+              0.35,
+              0.05
+            ],
+            "color": "#FFFFFF",
+            "glow": 1.5
+          }
+        ]
       }
     ],
     "close": [
@@ -447,6 +573,29 @@
             "area": "shell",
             "speed": 0.2,
             "spread": 1.0
+          }
+        ]
+      },
+      {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 150,
+            "area": "implode",
+            "speed": 0.35,
+            "sprite": "shard",
+            "life": [
+              15,
+              25
+            ],
+            "size": [
+              0.3,
+              0.05
+            ],
+            "color": "#BFF0FF",
+            "stretch": 1.0,
+            "glow": 1.5
           }
         ]
       }
@@ -531,5 +680,9 @@
         "spread": 0.1
       }
     ]
+  },
+  "post": {
+    "grade": "grade_frost_vault",
+    "bloom": "bloom"
   }
 }

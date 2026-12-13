@@ -5,6 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.sky.skysdomains.SkysDomains;
 import dev.sky.skysdomains.client.render.SceneObject;
+import dev.sky.skysdomains.client.fx.FxSpec;
+import dev.sky.skysdomains.config.ConfigManager;
+import dev.sky.skysdomains.config.SkysDomainsConfig;
 import dev.sky.skysdomains.common.ModSounds;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
@@ -48,6 +51,7 @@ import java.util.Random;
  * orbit_collapse target*, duration, easing
  * remove         id* ("*" = all)
  * particles      particle*, count, area (center|ground|sphere|shell|rise|event|ring|column|spiral|implode), speed, spread, color, color_to, size (dust)
+ * fx             the mod's own soft particles: count, area/speed/spread as above + FxSpec fields (sprite, life, size, color, color_to, alpha, additive, gravity, drag, turbulence, spin, stretch, glow, trail, trail_width, fade_in)
  * </pre>
  */
 public final class Actions {
@@ -80,6 +84,7 @@ public final class Actions {
 			case "orbit_collapse" -> orbitCollapse(json);
 			case "remove" -> remove(json);
 			case "particles" -> particles(json);
+			case "fx" -> fx(json);
 			default -> {
 				SkysDomains.LOGGER.warn("Unknown sequence action type '{}'", type);
 				yield null;
@@ -232,6 +237,9 @@ public final class Actions {
 		Vec3 offset = vec3(json, "offset", Vec3.ZERO);
 		@Nullable String litBy = json.has("lit_by") ? str(json, "lit_by", null) : null;
 		@Nullable JsonObject ring = json.has("ring") ? json.getAsJsonObject("ring") : null;
+		@Nullable FxSpec fxTrail = json.has("fx_trail") ? FxSpec.parse(json.getAsJsonObject("fx_trail")) : null;
+		int fxRate = fxTrail == null ? 0 : integer(json.getAsJsonObject("fx_trail"), "rate", 2);
+		boolean fxAlways = fxTrail != null && bool(json.getAsJsonObject("fx_trail"), "always", false);
 		return (ctx, instant) -> {
 			if (onlyIfPlanet >= 0 && onlyIfPlanet >= ctx.domain().planets) return;
 			if (follow != null && ctx.scene().get(follow) == null) return;
@@ -249,6 +257,9 @@ public final class Actions {
 			object.spin = spin;
 			object.tilt = tilt;
 			object.emissive = emissive;
+			object.fxTrail = fxTrail;
+			object.fxRate = fxRate;
+			object.fxTrailAlways = fxAlways;
 			if (ring != null) {
 				SceneObject ringObject = ctx.scene().spawn(id + "_ring", SceneObject.Kind.RING, Identifier.parse(str(ring, "texture", "skysdomains:scene/ring_saturn")));
 				ringObject.followId = id;
@@ -324,111 +335,165 @@ public final class Actions {
 			if (instant || ctx.client().level == null) return;
 			ParticleOptions options = resolveParticle(particleId, color, colorTo, size);
 			if (options == null) return;
-			Vec3 center = ctx.domain().center;
-			double radius = ctx.domain().radius * ctx.scene().sphereScaleNow();
+			double[] out = new double[6];
 			for (int i = 0; i < count; i++) {
-				double x;
-				double y;
-				double z;
-				double vx = (RANDOM.nextDouble() - 0.5) * speed;
-				double vy = (RANDOM.nextDouble() - 0.5) * speed;
-				double vz = (RANDOM.nextDouble() - 0.5) * speed;
-				switch (area) {
-					case "center" -> {
-						x = center.x + (RANDOM.nextDouble() - 0.5) * spread;
-						y = center.y + 1 + (RANDOM.nextDouble() - 0.5) * spread;
-						z = center.z + (RANDOM.nextDouble() - 0.5) * spread;
-					}
-					case "ground" -> {
-						double angle = RANDOM.nextDouble() * Math.PI * 2;
-						double distance = Math.sqrt(RANDOM.nextDouble()) * radius;
-						x = center.x + Math.cos(angle) * distance;
-						y = center.y + 0.1 + RANDOM.nextDouble() * 0.5;
-						z = center.z + Math.sin(angle) * distance;
-						vy = Math.abs(vy) + speed;
-					}
-					case "rise" -> {
-						double angle = RANDOM.nextDouble() * Math.PI * 2;
-						double distance = Math.sqrt(RANDOM.nextDouble()) * radius;
-						x = center.x + Math.cos(angle) * distance;
-						y = center.y + RANDOM.nextDouble() * radius * 0.5;
-						z = center.z + Math.sin(angle) * distance;
-						vx = 0;
-						vz = 0;
-						vy = speed + RANDOM.nextDouble() * speed;
-					}
-					case "shell" -> {
-						Vec3 dir = randomDirection();
-						x = center.x + dir.x * radius;
-						y = center.y + dir.y * radius;
-						z = center.z + dir.z * radius;
-						vx = dir.x * speed;
-						vy = dir.y * speed;
-						vz = dir.z * speed;
-					}
-					case "event" -> {
-						x = ctx.eventPos().x + (RANDOM.nextDouble() - 0.5) * spread;
-						y = ctx.eventPos().y + (RANDOM.nextDouble() - 0.5) * spread;
-						z = ctx.eventPos().z + (RANDOM.nextDouble() - 0.5) * spread;
-						Vec3 dir = randomDirection();
-						vx = dir.x * speed;
-						vy = dir.y * speed;
-						vz = dir.z * speed;
-					}
-					case "ring" -> {
-						// Flat ring of radius `spread` around the event, flying outwards.
-						double angle = (double) i / count * Math.PI * 2 + RANDOM.nextDouble() * 0.2;
-						x = ctx.eventPos().x + Math.cos(angle) * spread;
-						y = ctx.eventPos().y + 0.2 + RANDOM.nextDouble() * 0.4;
-						z = ctx.eventPos().z + Math.sin(angle) * spread;
-						vx = Math.cos(angle) * speed;
-						vy = speed * 0.15;
-						vz = Math.sin(angle) * speed;
-					}
-					case "column" -> {
-						// Vertical pillar of light at the event, rising.
-						double angle = RANDOM.nextDouble() * Math.PI * 2;
-						double dist = RANDOM.nextDouble() * spread * 0.3;
-						x = ctx.eventPos().x + Math.cos(angle) * dist;
-						y = ctx.eventPos().y + RANDOM.nextDouble() * spread * 2.5;
-						z = ctx.eventPos().z + Math.sin(angle) * dist;
-						vx = 0;
-						vz = 0;
-						vy = speed + RANDOM.nextDouble() * speed;
-					}
-					case "spiral" -> {
-						// Helix around the centre axis, used for activation vortices.
-						double t = (double) i / count;
-						double angle = t * Math.PI * 6 + ctx.domain().phaseAge * 0.3;
-						double dist = spread * (0.3 + 0.7 * t);
-						x = center.x + Math.cos(angle) * dist;
-						y = center.y + t * spread * 1.5;
-						z = center.z + Math.sin(angle) * dist;
-						vx = -Math.sin(angle) * speed;
-						vy = speed * 0.5;
-						vz = Math.cos(angle) * speed;
-					}
-					case "implode" -> {
-						// Particles on the shell flying towards the centre.
-						Vec3 dir = randomDirection();
-						x = center.x + dir.x * radius;
-						y = center.y + dir.y * radius;
-						z = center.z + dir.z * radius;
-						vx = -dir.x * speed;
-						vy = -dir.y * speed;
-						vz = -dir.z * speed;
-					}
-					default -> {
-						Vec3 dir = randomDirection();
-						double distance = Math.cbrt(RANDOM.nextDouble()) * radius;
-						x = center.x + dir.x * distance;
-						y = center.y + dir.y * distance;
-						z = center.z + dir.z * distance;
-					}
-				}
-				ctx.client().level.addParticle(options, x, y, z, vx, vy, vz);
+				sample(ctx, area, i, count, speed, spread, out);
+				ctx.client().level.addParticle(options, out[0], out[1], out[2], out[3], out[4], out[5]);
 			}
 		};
+	}
+
+	/** Same spawn areas as {@code particles}, rendered by {@link dev.sky.skysdomains.client.fx.FxSystem}. */
+	private static SequenceAction fx(JsonObject json) {
+		int count = integer(json, "count", 10);
+		String area = str(json, "area", "sphere");
+		float speed = number(json, "speed", 0.02F);
+		float spread = number(json, "spread", 1.0F);
+		FxSpec spec = FxSpec.parse(json);
+		return (ctx, instant) -> {
+			if (instant || ctx.client().level == null) return;
+			SkysDomainsConfig.Visuals visuals = ConfigManager.get().visuals;
+			if (!visuals.fxParticles) return;
+			int n = Math.max(0, Math.round(count * Math.max(0.0F, Math.min(2.0F, visuals.fxDensity))));
+			double[] out = new double[6];
+			for (int i = 0; i < n; i++) {
+				sample(ctx, area, i, n, speed, spread, out);
+				ctx.domain().fx.emit(spec, out[0], out[1], out[2], out[3], out[4], out[5]);
+			}
+		};
+	}
+
+	/** Fills {@code out} with position (0..2) and velocity (3..5) of the i-th particle of an emission. */
+	private static void sample(ActionContext ctx, String area, int i, int count, float speed, float spread, double[] out) {
+		Vec3 center = ctx.domain().center;
+		double radius = ctx.domain().radius * ctx.scene().sphereScaleNow();
+		double x;
+		double y;
+		double z;
+		double vx = (RANDOM.nextDouble() - 0.5) * speed;
+		double vy = (RANDOM.nextDouble() - 0.5) * speed;
+		double vz = (RANDOM.nextDouble() - 0.5) * speed;
+		switch (area) {
+			case "center" -> {
+				x = center.x + (RANDOM.nextDouble() - 0.5) * spread;
+				y = center.y + 1 + (RANDOM.nextDouble() - 0.5) * spread;
+				z = center.z + (RANDOM.nextDouble() - 0.5) * spread;
+			}
+			case "ground" -> {
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				double distance = Math.sqrt(RANDOM.nextDouble()) * radius;
+				x = center.x + Math.cos(angle) * distance;
+				y = center.y + 0.1 + RANDOM.nextDouble() * 0.5;
+				z = center.z + Math.sin(angle) * distance;
+				vy = Math.abs(vy) + speed;
+			}
+			case "rise" -> {
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				double distance = Math.sqrt(RANDOM.nextDouble()) * radius;
+				x = center.x + Math.cos(angle) * distance;
+				y = center.y + RANDOM.nextDouble() * radius * 0.5;
+				z = center.z + Math.sin(angle) * distance;
+				vx = 0;
+				vz = 0;
+				vy = speed + RANDOM.nextDouble() * speed;
+			}
+			case "shell" -> {
+				Vec3 dir = randomDirection();
+				x = center.x + dir.x * radius;
+				y = center.y + dir.y * radius;
+				z = center.z + dir.z * radius;
+				vx = dir.x * speed;
+				vy = dir.y * speed;
+				vz = dir.z * speed;
+			}
+			case "event" -> {
+				x = ctx.eventPos().x + (RANDOM.nextDouble() - 0.5) * spread;
+				y = ctx.eventPos().y + (RANDOM.nextDouble() - 0.5) * spread;
+				z = ctx.eventPos().z + (RANDOM.nextDouble() - 0.5) * spread;
+				Vec3 dir = randomDirection();
+				vx = dir.x * speed;
+				vy = dir.y * speed;
+				vz = dir.z * speed;
+			}
+			case "ring" -> {
+				// Flat ring of radius `spread` around the event, flying outwards.
+				double angle = (double) i / Math.max(1, count) * Math.PI * 2 + RANDOM.nextDouble() * 0.2;
+				x = ctx.eventPos().x + Math.cos(angle) * spread;
+				y = ctx.eventPos().y + 0.2 + RANDOM.nextDouble() * 0.4;
+				z = ctx.eventPos().z + Math.sin(angle) * spread;
+				vx = Math.cos(angle) * speed;
+				vy = speed * 0.15;
+				vz = Math.sin(angle) * speed;
+			}
+			case "column" -> {
+				// Vertical pillar of light at the event, rising.
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				double dist = RANDOM.nextDouble() * spread * 0.3;
+				x = ctx.eventPos().x + Math.cos(angle) * dist;
+				y = ctx.eventPos().y + RANDOM.nextDouble() * spread * 2.5;
+				z = ctx.eventPos().z + Math.sin(angle) * dist;
+				vx = 0;
+				vz = 0;
+				vy = speed + RANDOM.nextDouble() * speed;
+			}
+			case "spiral" -> {
+				// Helix around the centre axis, used for activation vortices.
+				double t = (double) i / Math.max(1, count);
+				double angle = t * Math.PI * 6 + ctx.domain().phaseAge * 0.3;
+				double dist = spread * (0.3 + 0.7 * t);
+				x = center.x + Math.cos(angle) * dist;
+				y = center.y + t * spread * 1.5;
+				z = center.z + Math.sin(angle) * dist;
+				vx = -Math.sin(angle) * speed;
+				vy = speed * 0.5;
+				vz = Math.cos(angle) * speed;
+			}
+			case "implode" -> {
+				// Particles on the shell flying towards the centre.
+				Vec3 dir = randomDirection();
+				x = center.x + dir.x * radius;
+				y = center.y + dir.y * radius;
+				z = center.z + dir.z * radius;
+				vx = -dir.x * speed;
+				vy = -dir.y * speed;
+				vz = -dir.z * speed;
+			}
+			case "orbit" -> {
+				// Tangential velocity on a horizontal ring of radius `spread` * radius (swirling bands).
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				double dist = spread * radius * (0.85 + RANDOM.nextDouble() * 0.3);
+				x = center.x + Math.cos(angle) * dist;
+				y = center.y + (RANDOM.nextDouble() - 0.3) * radius * 0.6;
+				z = center.z + Math.sin(angle) * dist;
+				vx = -Math.sin(angle) * speed;
+				vy = (RANDOM.nextDouble() - 0.5) * speed * 0.2;
+				vz = Math.cos(angle) * speed;
+			}
+			case "fall" -> {
+				// From the top of the sphere, falling.
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				double distance = Math.sqrt(RANDOM.nextDouble()) * radius;
+				x = center.x + Math.cos(angle) * distance;
+				y = center.y + radius * (0.5 + RANDOM.nextDouble() * 0.45);
+				z = center.z + Math.sin(angle) * distance;
+				vx *= 0.3;
+				vz *= 0.3;
+				vy = -Math.abs(speed) * (0.5 + RANDOM.nextDouble());
+			}
+			default -> {
+				Vec3 dir = randomDirection();
+				double distance = Math.cbrt(RANDOM.nextDouble()) * radius;
+				x = center.x + dir.x * distance;
+				y = center.y + dir.y * distance;
+				z = center.z + dir.z * distance;
+			}
+		}
+		out[0] = x;
+		out[1] = y;
+		out[2] = z;
+		out[3] = vx;
+		out[4] = vy;
+		out[5] = vz;
 	}
 
 	/** Simple particle types as-is; {@code dust} / {@code dust_color_transition} with colour and size. */

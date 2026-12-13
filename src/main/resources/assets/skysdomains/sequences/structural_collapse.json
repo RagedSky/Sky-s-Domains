@@ -89,6 +89,33 @@
         ]
       },
       {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 220,
+            "area": "sphere",
+            "speed": 0.0,
+            "sprite": "spark",
+            "life": [
+              400,
+              700
+            ],
+            "size": [
+              0.06,
+              0.06
+            ],
+            "color": "#FFFFFF",
+            "alpha": [
+              0.9,
+              0.9
+            ],
+            "drag": 0.9,
+            "fade_in": 20
+          }
+        ]
+      },
+      {
         "tick": 6,
         "actions": [
           {
@@ -570,6 +597,31 @@
             "spread": 1.0
           }
         ]
+      },
+      {
+        "tick": 0,
+        "every": 3,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 2,
+            "area": "orbit",
+            "spread": 0.5,
+            "speed": 0.08,
+            "sprite": "mote",
+            "life": [
+              60,
+              120
+            ],
+            "size": [
+              0.1,
+              0.03
+            ],
+            "color": "#A0C0FF",
+            "stretch": 0.5,
+            "glow": 2.0
+          }
+        ]
       }
     ],
     "collapse": [
@@ -620,6 +672,29 @@
             "spread": 5.0,
             "color": "#FFE0A0",
             "size": 1.5
+          }
+        ]
+      },
+      {
+        "tick": 0,
+        "actions": [
+          {
+            "type": "fx",
+            "count": 180,
+            "area": "implode",
+            "speed": 0.5,
+            "sprite": "streak",
+            "life": [
+              20,
+              30
+            ],
+            "size": [
+              0.4,
+              0.05
+            ],
+            "color": "#FFFFFF",
+            "stretch": 1.5,
+            "glow": 1.5
           }
         ]
       },
@@ -1192,6 +1267,53 @@
         "area": "event",
         "speed": 0,
         "spread": 0.1
+      },
+      {
+        "type": "fx",
+        "count": 160,
+        "area": "event",
+        "spread": 1.5,
+        "speed": 0.5,
+        "sprite": "spark",
+        "life": [
+          20,
+          40
+        ],
+        "size": [
+          0.4,
+          0.05
+        ],
+        "color": "#FFB060",
+        "color_to": "#FF3000",
+        "gravity": 0.01,
+        "drag": 0.96,
+        "trail": 5,
+        "stretch": 0.5,
+        "glow": 1.5
+      },
+      {
+        "type": "fx",
+        "count": 40,
+        "area": "event",
+        "spread": 2.0,
+        "speed": 0.15,
+        "sprite": "smoke",
+        "life": [
+          60,
+          120
+        ],
+        "size": [
+          1.5,
+          3.5
+        ],
+        "color": "#3A2A20",
+        "alpha": [
+          0.6,
+          0.0
+        ],
+        "additive": false,
+        "spin": 1,
+        "drag": 0.98
       }
     ],
     "sun_launch": [
@@ -1421,6 +1543,53 @@
         "area": "event",
         "speed": 0,
         "spread": 0.5
+      },
+      {
+        "type": "fx",
+        "count": 300,
+        "area": "event",
+        "spread": 3.0,
+        "speed": 0.9,
+        "sprite": "ember",
+        "life": [
+          30,
+          60
+        ],
+        "size": [
+          0.6,
+          0.1
+        ],
+        "color": "#FFF0A0",
+        "color_to": "#FF4000",
+        "gravity": 0.008,
+        "drag": 0.96,
+        "trail": 6,
+        "stretch": 0.6,
+        "glow": 2.0
+      },
+      {
+        "type": "fx",
+        "count": 80,
+        "area": "event",
+        "spread": 4.0,
+        "speed": 0.2,
+        "sprite": "smoke",
+        "life": [
+          80,
+          160
+        ],
+        "size": [
+          2.5,
+          5.0
+        ],
+        "color": "#2A1A10",
+        "alpha": [
+          0.7,
+          0.0
+        ],
+        "additive": false,
+        "spin": 0.8,
+        "drag": 0.985
       }
     ],
     "clash": [
@@ -1436,5 +1605,9 @@
         "duration": 14
       }
     ]
+  },
+  "post": {
+    "grade": "grade_structural_collapse",
+    "bloom": "bloom_strong"
   }
 }
